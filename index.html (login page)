@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+.content {margin-left:240px; padding:20px;}
+.chat-box {height:300px; border:1px solid #334155; overflow-y:scroll; padding:10px;}
+input {width:80%; padding:10px;}
+button {padding:10px;}
+</style>
+</head>
+<body>
+<div class="sidebar">
+<h3>User Dashboard</h3>
+<p><?php echo $_SESSION['user']; ?></p>
+<a href="logout.php" style="color:red">Logout</a>
+</div>
+<div class="content">
+<h2>Chat</h2>
+<div class="chat-box" id="chat"></div>
+<form id="chatForm" enctype="multipart/form-data">
+<input type="text" id="message" placeholder="Type message">
+<input type="file" id="image">
+<button type="submit">Send</button>
+</form>
+</div>
+
+
+<script>
+function loadChat(){
+fetch('load_chat.php').then(res=>res.text()).then(data=>{
+document.getElementById('chat').innerHTML=data;
+});
+}
+setInterval(loadChat,1000);
+
+
+chatForm.onsubmit = e =>{
+e.preventDefault();
+let formData = new FormData();
+formData.append('message', message.value);
+formData.append('image', image.files[0]);
+fetch('send_chat.php',{method:'POST', body:formData});
+message.value=''; image.value='';
+}
+</script>
+</body>
+</html>
+
+
+
+
+<!-- ========== admin.php (Admin Dashboard) ========== -->
+<?php session_start(); if($_SESSION['role']!='admin'){die('Access denied');} ?>
+<!DOCTYPE html>
+<html>
+<head><title>Admin Dashboard</title></head>
+<body>
+<h1>Admin Dashboard</h1>
+<p>Manage users & chats</p>
+</body>
+</html>
+
+
+
+
+<!-- ========== database.sql ========== -->
+-- Users table
+CREATE TABLE users (
+id INT AUTO_INCREMENT PRIMARY KEY,
+email VARCHAR(100),
+password VARCHAR(255),
+role VARCHAR(10)
+);
+
+
+-- Messages table
+CREATE TABLE messages (
+id INT AUTO_INCREMENT PRIMARY KEY,
+sender VARCHAR(100),
+message TEXT,
+image VARCHAR(255),
+created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
